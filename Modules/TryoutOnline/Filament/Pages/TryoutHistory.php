@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\Auth;
 
 class TryoutHistory extends Page
 {
+    public static function shouldRegisterNavigation(): bool
+    {
+        return ! auth()->user()->hasRole('manager');
+    }
     protected string $view = 'tryout-online::filament.pages.tryout-history';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clock';

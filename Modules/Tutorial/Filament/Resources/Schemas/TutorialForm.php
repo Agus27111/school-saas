@@ -13,7 +13,24 @@ class TutorialForm
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->label('Nama Tutorial')
                     ->required(),
+                Select::make('teacher_id')
+                    ->label('Guru / Pemilik')
+                    ->relationship('teacher', 'name', function ($query) {
+                        $user = auth()->user();
+                        if ($user->hasRole('super_admin')) {
+                            return $query;
+                        }
+                        if ($user->hasRole('manager')) {
+                            return $query->where('school_id', $user->school_id);
+                        }
+                        return $query;
+                    })
+                    ->hidden(fn () => auth()->user()->hasRole('teacher'))
+                    ->required()
+                    ->searchable()
+                    ->preload(),
                 Select::make('subject_id')
                     ->label('Mata Pelajaran')
                     ->options(function () {

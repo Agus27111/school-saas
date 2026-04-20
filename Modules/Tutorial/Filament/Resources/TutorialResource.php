@@ -48,18 +48,13 @@ class TutorialResource extends Resource
         }
 
         if ($user->hasRole('teacher')) {
-            return $query->where(function ($q) use ($user) {
-                $q->where('teacher_id', $user->id)
-                    ->orWhereNull('teacher_id'); // Allow access to old tutorials without owner
-            });
+            return $query->where('teacher_id', $user->id);
         }
 
         if ($user->hasRole('manager')) {
-            // Managers see all tutorials in the school + orphaned ones
-            return $query->where(function ($q) use ($user) {
-                $q->whereHas('teacher', function ($sub) use ($user) {
-                    $sub->where('school_id', $user->school_id);
-                })->orWhereNull('teacher_id');
+            // Managers see all tutorials in the school
+            return $query->whereHas('teacher', function ($sub) use ($user) {
+                $sub->where('school_id', $user->school_id);
             });
         }
 
@@ -84,8 +79,7 @@ class TutorialResource extends Resource
         $user = auth()->user();
         if ($user->hasRole('super_admin')) return true;
         if ($user->hasRole('teacher')) {
-            // Allow if teacher owns it OR if it has no owner yet (to allow claiming old data)
-            return $record->teacher_id === $user->id || $record->teacher_id === null;
+            return $record->teacher_id === $user->id;
         }
         return false;
     }

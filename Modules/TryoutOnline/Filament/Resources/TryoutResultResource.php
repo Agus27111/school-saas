@@ -29,6 +29,11 @@ class TryoutResultResource extends Resource
 
     protected static ?string $slug = 'hasil-tryout';
 
+    public static function canViewAny(): bool
+    {
+        return ! auth()->user()->hasRole('manager');
+    }
+
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery();

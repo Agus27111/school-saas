@@ -15,9 +15,14 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Filament\Facades\Filament;
 
 class TryoutExam extends Page
 {
+    public static function shouldRegisterNavigation(): bool
+    {
+        return ! auth()->user()->hasRole('manager');
+    }
     protected string $view = 'tryout-online::filament.pages.tryout-exam';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-academic-cap';

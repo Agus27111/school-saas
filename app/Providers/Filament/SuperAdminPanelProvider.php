@@ -4,6 +4,8 @@ namespace App\Providers\Filament;
 
 use App\Filament\Manager\Widgets\ManagerDashboardOverview;
 use App\Filament\Pages\Auth\Login;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Support\Facades\Blade;
 use App\Filament\Student\Widgets\StudentDashboardOverview;
 use App\Filament\Teacher\Widgets\TeacherDashboardOverview;
 use App\Models\School;
@@ -33,6 +35,7 @@ class SuperAdminPanelProvider extends PanelProvider
             ->default()
             ->id('super_admin')
             ->path('dashboard')
+            ->brandName('EduHUB')
             ->viteTheme('resources/css/filament/super_admin/theme.css')
             ->login(Login::class)
             ->databaseNotifications()
@@ -71,6 +74,31 @@ class SuperAdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn () => Blade::render("
+                    <style>
+                    :root { --panel-accent: #f43f5e; --panel-accent-rgb: 244,63,94; }
+                    </style>
+                ") . view('filament.auth.login-theme')->render()
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_START,
+                fn () => Blade::render("
+                    <script>
+                    document.addEventListener('DOMContentLoaded', function(){
+                        var main = document.querySelector('.fi-simple-main');
+                        if (main && !document.getElementById('login-pill')) {
+                            var pill = document.createElement('div');
+                            pill.className = 'role-pill-wrap';
+                            pill.id = 'login-pill';
+                            pill.innerHTML = '<span class=\'role-pill\'>🔒 Super Admin</span>';
+                            main.insertBefore(pill, main.firstChild);
+                        }
+                    });
+                    </script>
+                ")
+            );
     }
 }
