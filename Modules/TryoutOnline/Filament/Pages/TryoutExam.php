@@ -21,7 +21,7 @@ class TryoutExam extends Page
 {
     public static function shouldRegisterNavigation(): bool
     {
-        return ! auth()->user()->hasRole('manager');
+        return auth()->user()->hasAnyRole(['super_admin', 'teacher', 'student']);
     }
     protected string $view = 'tryout-online::filament.pages.tryout-exam';
 
@@ -341,7 +341,7 @@ class TryoutExam extends Page
                 }
             }
 
-            $score = ($correctAnswers / $totalQuestions) * 100;
+            $score = $totalQuestions ? (($correctAnswers / $totalQuestions) * 100) : 0;
 
             // Update tryout session
             $this->userTryout->update([
@@ -407,7 +407,7 @@ class TryoutExam extends Page
         if (empty($this->questions)) {
             return 0;
         }
-        return ($this->answeredQuestionsCount / count($this->questions)) * 100;
+        return count($this->questions) ? ($this->answeredQuestionsCount / count($this->questions)) * 100 : 0;
     }
 
     #[Computed]

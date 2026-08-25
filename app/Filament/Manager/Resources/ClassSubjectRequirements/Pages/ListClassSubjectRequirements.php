@@ -28,11 +28,20 @@ class ListClassSubjectRequirements extends ListRecords
                 ->icon('heroicon-o-rectangle-stack')
                 ->color('success')
                 ->form(function () {
-                    $subjects = Subject::where('school_id', auth()->user()->school_id)->get();
+$subjects = Subject::where('school_id', auth()->user()->school_id)->get();
                     $teachers = Teacher::where('school_id', auth()->user()->school_id)
-                        ->with('user')
+                        ->with(['user', 'subjects'])
                         ->get()
-                        ->mapWithKeys(fn ($t) => [$t->id => $t->user?->name ?? "Guru #{$t->id}"]);
+                        ->mapWithKeys(function ($t) {
+                            $subjectNames = $t->subjects->pluck('name')->implode(', ');
+                            $label = $t->user?->name ?? "Guru #{$t->id}";
+                            if ($subjectNames) {
+                                $label .= " - {$subjectNames}";
+                            }
+                            return [$t->id => $label];
+                        });
+
+                    $classes = Classes::where('school_id', auth()->user()->school_id)->pluck('name', 'id');
                     
                     $subjectSections = [];
                     foreach ($subjects as $subject) {
@@ -60,7 +69,7 @@ class ListClassSubjectRequirements extends ListRecords
                                     ->required(),
                                 Select::make('class_ids')
                                     ->label('Pilih Kelas (Bisa banyak)')
-                                    ->options(fn() => Classes::where('school_id', auth()->user()->school_id)->pluck('name', 'id'))
+                                    ->options($classes)
                                     ->multiple()
                                     ->required(),
                             ]),

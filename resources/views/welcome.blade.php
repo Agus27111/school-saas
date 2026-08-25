@@ -577,7 +577,8 @@
 
         <!-- Footer -->
         <div class="footer">
-            <p>© {{ date('Y') }} EduHUB. All rights reserved.</p>
+            <p><a href="/" style="color:var(--muted); text-decoration:none;">← Kembali ke Beranda</a></p>
+            <p style="margin-top:.4rem;">© {{ date('Y') }} EduHUB. All rights reserved.</p>
             @if(config('app.env') !== 'production')
             <p style="margin-top:.4rem; color: rgba(255,255,255,.2);">
                 Super Admin: <a href="/dashboard/login" style="color:rgba(255,255,255,.3); text-decoration:none;">/dashboard/login</a>

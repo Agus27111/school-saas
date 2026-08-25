@@ -65,10 +65,10 @@ class ManagerPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            ->discoverResources(in: base_path('modules/TryoutOnline/Filament/Resources'), for: 'Modules\TryoutOnline\Filament\Resources')
-            ->discoverPages(in: base_path('modules/TryoutOnline/Filament/Pages'), for: 'Modules\TryoutOnline\Filament\Pages')
-            ->discoverResources(in: base_path('modules/Tutorial/Filament/Resources'), for: 'Modules\Tutorial\Filament\Resources')
-            ->discoverPages(in: base_path('modules/Tutorial/Filament/Pages'), for: 'Modules\Tutorial\Filament\Pages')
+            ->discoverResources(in: base_path('Modules/TryoutOnline/Filament/Resources'), for: 'Modules\TryoutOnline\Filament\Resources')
+            ->discoverPages(in: base_path('Modules/TryoutOnline/Filament/Pages'), for: 'Modules\TryoutOnline\Filament\Pages')
+            ->discoverResources(in: base_path('Modules/Tutorial/Filament/Resources'), for: 'Modules\Tutorial\Filament\Resources')
+            ->discoverPages(in: base_path('Modules/Tutorial/Filament/Pages'), for: 'Modules\Tutorial\Filament\Pages')
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => Blade::render("
@@ -93,6 +93,33 @@ class ManagerPanelProvider extends PanelProvider
                             pill.className = 'role-pill-wrap';
                             pill.innerHTML = '<span class=\'role-pill\'>🏢 Portal Manager</span>';
                             main.insertBefore(pill, backBtn.nextSibling);
+
+                            // Demo login button
+                            var demoBtn = document.createElement('button');
+                            demoBtn.type = 'button';
+                            demoBtn.className = 'demo-login-btn';
+                            demoBtn.style.cssText = 'width: 100%; margin-top: 0.5rem; padding: 0.6rem 1rem; background: rgba(217,119,6,0.15); border: 1px solid rgba(217,119,6,0.3); border-radius: 10px; color: #f59e0b; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s;';
+                            demoBtn.innerHTML = '🚀 Masuk Demo Manager';
+                            demoBtn.onmouseover = function() { this.style.background = 'rgba(217,119,6,0.25)'; this.style.borderColor = 'rgba(217,119,6,0.5)'; };
+                            demoBtn.onmouseout = function() { this.style.background = 'rgba(217,119,6,0.15)'; this.style.borderColor = 'rgba(217,119,6,0.3)'; };
+                            demoBtn.onclick = function() {
+                                var emailInput = document.querySelector('input[type=\\'email\\']') || document.querySelector('input[name=\\'email\\']');
+                                var passInput = document.querySelector('input[type=\\'password\\']');
+                                var submitBtn = document.querySelector('button[type=\\'submit\\']');
+
+                                if (emailInput && passInput) {
+                                    var nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+                                    nativeInputValueSetter.call(emailInput, 'manager@smanusantara.sch.id');
+                                    emailInput.dispatchEvent(new Event('input', { bubbles: true }));
+                                    nativeInputValueSetter.call(passInput, 'password');
+                                    passInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+                                    setTimeout(function() {
+                                        if (submitBtn) submitBtn.click();
+                                    }, 200);
+                                }
+                            };
+                            main.appendChild(demoBtn);
                         }
                     });
                     </script>

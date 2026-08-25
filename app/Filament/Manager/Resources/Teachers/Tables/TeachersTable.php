@@ -28,8 +28,9 @@ class TeachersTable
                     ->label('NIP')
                     ->searchable()
                     ->sortable(),
-                \Filament\Tables\Columns\TextColumn::make('specialization')
-                    ->label('Spesialisasi')
+                \Filament\Tables\Columns\TextColumn::make('subjects.name')
+                    ->label('Mata Pelajaran')
+                    ->badge()
                     ->searchable(),
                 \Filament\Tables\Columns\TextColumn::make('phone')
                     ->label('Telepon'),

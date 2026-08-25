@@ -73,6 +73,9 @@ class ListScheduleSlots extends ListRecords
 
                     $createdCount = 0;
                     $skippedCount = 0;
+                    $updatedCount = 0;
+                    $deletedCount = 0;
+                    $allGeneratedSlotIds = [];
 
                     foreach ($days as $day) {
                         $currentStartTime = $startTime->copy();
@@ -88,29 +91,31 @@ class ListScheduleSlots extends ListRecords
                                 ->where('period_number', $i)
                                 ->first();
 
+                            $slotData = [
+                                'school_id' => auth()->user()->school_id,
+                                'academic_year_id' => $academicYearId,
+                                'day' => $day,
+                                'period_number' => $i,
+                                'start_time' => $currentStartTime->format('H:i:s'),
+                                'end_time' => $currentEndTime->format('H:i:s'),
+                                'is_break' => in_array((string)$i, $breakJps),
+                                'label' => in_array((string)$i, $breakJps) ? 'Istirahat' : null,
+                            ];
+
                             if (!$slot) {
-                                ScheduleSlot::create([
-                                    'school_id' => auth()->user()->school_id,
-                                    'academic_year_id' => $academicYearId,
-                                    'day' => $day,
-                                    'period_number' => $i,
-                                    'start_time' => $currentStartTime->format('H:i:s'),
-                                    'end_time' => $currentEndTime->format('H:i:s'),
-                                    'is_break' => in_array((string)$i, $breakJps),
-                                    'label' => in_array((string)$i, $breakJps) ? 'Istirahat' : null,
-                                ]);
+                                $newSlot = ScheduleSlot::create($slotData);
+                                $allGeneratedSlotIds[] = $newSlot->id;
                                 $createdCount++;
                             } elseif ($slot->trashed()) {
                                 // If it was deleted, restore and update it
                                 $slot->restore();
-                                $slot->update([
-                                    'start_time' => $currentStartTime->format('H:i:s'),
-                                    'end_time' => $currentEndTime->format('H:i:s'),
-                                    'is_break' => in_array((string)$i, $breakJps),
-                                    'label' => in_array((string)$i, $breakJps) ? 'Istirahat' : null,
-                                ]);
-                                $createdCount++;
+                                $slot->update($slotData);
+                                $allGeneratedSlotIds[] = $slot->id;
+                                $updatedCount++;
                             } else {
+                                // If exists, update it
+                                $slot->update($slotData);
+                                $allGeneratedSlotIds[] = $slot->id;
                                 $skippedCount++;
                             }
 
@@ -118,9 +123,21 @@ class ListScheduleSlots extends ListRecords
                         }
                     }
 
+                    // Delete old slots that are not in the generated list for the selected days
+                    $slotsToDelete = ScheduleSlot::where('academic_year_id', $academicYearId)
+                        ->where('school_id', auth()->user()->school_id)
+                        ->whereIn('day', $days)
+                        ->whereNotIn('id', $allGeneratedSlotIds)
+                        ->get();
+
+                    foreach($slotsToDelete as $slot) {
+                        $slot->forceDelete();
+                        $deletedCount++;
+                    }
+
                     Notification::make()
                         ->title('Generation Complete')
-                        ->body("Generated {$createdCount} slots. Skipped {$skippedCount} existing slots.")
+                        ->body("Created: {$createdCount}, Updated: {$updatedCount}, Skipped: {$skippedCount}, Deleted: {$deletedCount}")
                         ->success()
                         ->send();
                 }),

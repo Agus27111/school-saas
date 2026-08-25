@@ -44,8 +44,10 @@ class SuperAdminPanelProvider extends PanelProvider
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverResources(in: base_path('Modules/TryoutOnline/Filament/Resources'), for: 'Modules\\TryoutOnline\\Filament\\Resources')
+            ->discoverResources(in: base_path('Modules/Tutorial/Filament/Resources'), for: 'Modules\\Tutorial\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->discoverPages(in: base_path('Modules/TryoutOnline/Filament/Pages'), for: 'Modules\\TryoutOnline\\Filament\\Pages')
+            ->discoverPages(in: base_path('Modules/Tutorial/Filament/Pages'), for: 'Modules\\Tutorial\\Filament\\Pages')
             ->pages([
                 Dashboard::class,
             ])

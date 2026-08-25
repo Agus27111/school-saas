@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class UserResource extends Resource
 {
@@ -31,6 +32,30 @@ class UserResource extends Resource
     protected static ?int $navigationSort = 3;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function canViewAny(): bool
+    {
+        return auth()->user()->hasRole(['super_admin', 'manager']);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $user = auth()->user();
+
+        if ($user->hasRole('super_admin')) {
+            return $query;
+        }
+
+        if ($user->hasRole('manager')) {
+            return $query->where('school_id', $user->school_id)
+                ->whereHas('roles', function ($q) {
+                    $q->whereIn('name', ['teacher', 'student', 'manager']);
+                });
+        }
+
+        return $query;
+    }
 
     public static function form(Schema $schema): Schema
     {

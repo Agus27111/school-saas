@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Deploy artifacts
+/deploy-core.zip
+/deploy-public.zip

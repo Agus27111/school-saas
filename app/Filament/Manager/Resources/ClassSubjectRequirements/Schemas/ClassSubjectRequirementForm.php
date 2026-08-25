@@ -10,13 +10,16 @@ class ClassSubjectRequirementForm
 {
     public static function configure(Schema $schema): Schema
     {
+        $schoolId = auth()->user()->school_id;
+
         return $schema->schema([
             Select::make('academic_year_id')
                 ->relationship('academicYear', 'name')
                 ->required()
                 ->searchable(),
             Select::make('class_id')
-                ->relationship('classes', 'name')
+                ->label('Kelas')
+                ->options(fn () => \App\Models\Classes::where('school_id', $schoolId)->pluck('name', 'id'))
                 ->required()
                 ->searchable(),
             Select::make('subject_id')
@@ -25,11 +28,18 @@ class ClassSubjectRequirementForm
                 ->searchable(),
             Select::make('teacher_id')
                 ->label('Guru Pengampu')
-                ->options(function () {
-                    return \App\Models\Teacher::where('school_id', auth()->user()->school_id)
-                        ->with('user')
+                ->options(function () use ($schoolId) {
+                    return \App\Models\Teacher::where('school_id', $schoolId)
+                        ->with(['user', 'subjects'])
                         ->get()
-                        ->mapWithKeys(fn ($t) => [$t->id => $t->user?->name ?? "Guru #{$t->id}"]);
+                        ->mapWithKeys(function ($t) {
+                            $subjectNames = $t->subjects->pluck('name')->implode(', ');
+                            $label = $t->user?->name ?? "Guru #{$t->id}";
+                            if ($subjectNames) {
+                                $label .= " - {$subjectNames}";
+                            }
+                            return [$t->id => $label];
+                        });
                 })
                 ->searchable()
                 ->placeholder('Pilih Guru'),

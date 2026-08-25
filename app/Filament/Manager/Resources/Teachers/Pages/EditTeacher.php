@@ -25,14 +25,14 @@ class EditTeacher extends EditRecord
             ];
         }
 
-        $data['subjects'] = $this->record->subjects()->pluck('subjects.id')->all();
+        $data['subjects'] = $this->record->subjects->pluck('id')->toArray();
 
         return $data;
     }
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $userData = $data['user'];
+        $userData = $data['user'] ?? [];
         unset($data['user']);
 
         $this->rememberedSubjects = $data['subjects'] ?? [];
@@ -41,8 +41,8 @@ class EditTeacher extends EditRecord
         $user = User::find($this->record->user_id);
         if ($user) {
             $user->update([
-                'name' => $userData['name'],
-                'email' => $userData['email'],
+                'name' => $userData['name'] ?? $user->name,
+                'email' => $userData['email'] ?? $user->email,
             ]);
 
             if (isset($userData['password']) && filled($userData['password'])) {

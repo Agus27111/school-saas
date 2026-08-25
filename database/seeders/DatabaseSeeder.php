@@ -31,7 +31,7 @@ class DatabaseSeeder extends Seeder
 
         // Seed sekolah demo dengan resources lengkap
         $this->call([
-            SchoolResourceSeeder::class,
+            SMAComprehensiveSeeder::class,
         ]);
 
         $this->grantPermissionsToRoles();
@@ -53,12 +53,18 @@ class DatabaseSeeder extends Seeder
         
         $teacher = Role::where('name', 'teacher')->first();
         if ($teacher) {
-            $teacherRes = ['Schedule', 'Student', 'Subject', 'Classes'];
+            $teacherRes = ['Schedule', 'Student', 'Subject', 'Classes', 'TryoutPackage', 'TryoutResult', 'Tutorial'];
             foreach ($teacherRes as $res) {
-                $p = \Spatie\Permission\Models\Permission::firstOrCreate(['name' => "ViewAny:{$res}", 'guard_name' => 'web']);
+                $p = \Spatie\Permission\Models\Permission::firstOrCreate(['name' => "view_any_{$res}", 'guard_name' => 'web']);
                 if (!$teacher->hasPermissionTo($p)) $teacher->givePermissionTo($p);
-                $p2 = \Spatie\Permission\Models\Permission::firstOrCreate(['name' => "View:{$res}", 'guard_name' => 'web']);
+                $p2 = \Spatie\Permission\Models\Permission::firstOrCreate(['name' => "view_{$res}", 'guard_name' => 'web']);
                 if (!$teacher->hasPermissionTo($p2)) $teacher->givePermissionTo($p2);
+            }
+
+            $pages = ['TryoutExam', 'TryoutHistory', 'TryoutRanking', 'TutorialVideoView'];
+            foreach ($pages as $page) {
+                $p = \Spatie\Permission\Models\Permission::firstOrCreate(['name' => "page_{$page}", 'guard_name' => 'web']);
+                if (!$teacher->hasPermissionTo($p)) $teacher->givePermissionTo($p);
             }
         }
     }

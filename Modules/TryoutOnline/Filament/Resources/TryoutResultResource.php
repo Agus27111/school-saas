@@ -31,7 +31,7 @@ class TryoutResultResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return ! auth()->user()->hasRole('manager');
+        return ! auth()->user()->hasAnyRole(['manager', 'student']);
     }
 
     public static function getEloquentQuery(): Builder
@@ -51,34 +51,7 @@ class TryoutResultResource extends Resource
                 });
             });
 
-        $query->select('tryout_user_tryouts.*')->selectSub(
-            function ($subQuery) {
-                $subQuery->from('tryout_user_tryouts as ranking_tryouts')
-                    ->selectRaw('COUNT(*) + 1')
-                    ->whereColumn('ranking_tryouts.tryout_package_id', 'tryout_user_tryouts.tryout_package_id')
-                    ->whereColumn('ranking_tryouts.class_id', 'tryout_user_tryouts.class_id')
-                    ->where('ranking_tryouts.status', 'completed')
-                    ->whereHas('user', function ($q) {
-                        $q->whereDoesntHave('roles', function ($rq) {
-                            $rq->where('name', 'teacher');
-                        });
-                    })
-                    ->where(function ($rankingQuery) {
-                        $rankingQuery->whereColumn('ranking_tryouts.total_score', '>', 'tryout_user_tryouts.total_score')
-                            ->orWhere(function ($tieQuery) {
-                                $tieQuery->whereColumn('ranking_tryouts.total_score', 'tryout_user_tryouts.total_score')
-                                    ->where(function ($timeQuery) {
-                                        $timeQuery->whereColumn('ranking_tryouts.finished_at', '<', 'tryout_user_tryouts.finished_at')
-                                            ->orWhere(function ($sameTimeQuery) {
-                                                $sameTimeQuery->whereColumn('ranking_tryouts.finished_at', 'tryout_user_tryouts.finished_at')
-                                                    ->whereColumn('ranking_tryouts.id', '<', 'tryout_user_tryouts.id');
-                                            });
-                                    });
-                            });
-                    });
-            },
-            'rank_in_class'
-        );
+        $query->select('tryout_user_tryouts.*');
 
         if ($user->hasRole('teacher')) {
             // Teacher sees attempts on THEIR packages

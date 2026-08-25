@@ -11,6 +11,10 @@ use Illuminate\Support\Facades\Auth;
 
 class TryoutRanking extends Page
 {
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->user()->hasAnyRole(['super_admin', 'teacher', 'student']);
+    }
     protected string $view = 'tryout-online::filament.pages.tryout-ranking';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-trophy';

@@ -15,7 +15,7 @@ class TryoutHistory extends Page
 {
     public static function shouldRegisterNavigation(): bool
     {
-        return ! auth()->user()->hasRole('manager');
+        return auth()->user()->hasAnyRole(['super_admin', 'teacher', 'student']);
     }
     protected string $view = 'tryout-online::filament.pages.tryout-history';
 

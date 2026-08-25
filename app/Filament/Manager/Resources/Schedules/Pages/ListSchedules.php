@@ -56,12 +56,15 @@ class ListSchedules extends ListRecords
                         // 3. Ambil semua slot waktu (JP) yang tersedia
                         $slots = ScheduleSlot::where('school_id', $schoolId)
                             ->where('academic_year_id', $academicYear->id)
-                            ->orderBy('day')
-                            ->orderBy('period_number')
+                            ->inRandomOrder() // Gunakan random agar tidak monoton
                             ->get();
 
                         $successCount = 0;
                         $failCount = 0;
+
+                        // Gunakan array untuk melacak slot yang sudah terpakai oleh guru atau kelas
+                        // Format: [day_period_number => [class_ids => [], teacher_ids => []]]
+                        $busySlots = [];
 
                         foreach ($requirements as $req) {
                             $jpRemaining = $req->weekly_jp;
@@ -69,22 +72,17 @@ class ListSchedules extends ListRecords
                             foreach ($slots as $slot) {
                                 if ($jpRemaining <= 0) break;
 
+                                $slotKey = "{$slot->day}_{$slot->period_number}";
+                                
+                                if (!isset($busySlots[$slotKey])) {
+                                    $busySlots[$slotKey] = ['classes' => [], 'teachers' => []];
+                                }
+
                                 // Cek Konflik:
-                                // A. Apakah kelas sudah ada jadwal di slot ini?
-                                $classBusy = Schedule::where('academic_year_id', $academicYear->id)
-                                    ->where('schedule_slot_id', $slot->id)
-                                    ->where('class_id', $req->class_id)
-                                    ->exists();
-
-                                if ($classBusy) continue;
-
-                                // B. Apakah guru sudah ada jadwal di slot ini?
-                                $teacherBusy = Schedule::where('academic_year_id', $academicYear->id)
-                                    ->where('schedule_slot_id', $slot->id)
-                                    ->where('teacher_id', $req->teacher_id)
-                                    ->exists();
-
-                                if ($teacherBusy) continue;
+                                if (in_array($req->class_id, $busySlots[$slotKey]['classes']) || 
+                                    in_array($req->teacher_id, $busySlots[$slotKey]['teachers'])) {
+                                    continue;
+                                }
 
                                 // Jika tidak ada konflik, buat jadwal
                                 Schedule::create([
@@ -98,6 +96,9 @@ class ListSchedules extends ListRecords
                                     'start_time' => $slot->start_time,
                                     'end_time' => $slot->end_time,
                                 ]);
+
+                                $busySlots[$slotKey]['classes'][] = $req->class_id;
+                                $busySlots[$slotKey]['teachers'][] = $req->teacher_id;
 
                                 $jpRemaining--;
                                 $successCount++;

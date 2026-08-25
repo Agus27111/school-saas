@@ -8,6 +8,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Table;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\IconColumn;
 use App\Models\School;
 
 class UsersTable
@@ -38,6 +39,10 @@ class UsersTable
                     ->label('Sekolah')
                     ->searchable()
                     ->sortable(),
+                IconColumn::make('is_active')
+                    ->label('Status')
+                    ->boolean()
+                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('roles')
@@ -46,6 +51,12 @@ class UsersTable
                 SelectFilter::make('school_id')
                     ->label('Sekolah')
                     ->options(School::all()->pluck('name', 'id')),
+                SelectFilter::make('is_active')
+                    ->label('Status')
+                    ->options([
+                        1 => 'Aktif',
+                        0 => 'Tidak Aktif',
+                    ]),
             ])
             ->recordActions([
                 EditAction::make(),

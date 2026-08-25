@@ -24,7 +24,7 @@ class TryoutPackagePolicy
 
     public function create(AuthUser $authUser): bool
     {
-        return $authUser->can('Create:TryoutPackage');
+        return $authUser->hasAnyRole(['super_admin', 'teacher']);
     }
 
     public function update(AuthUser $authUser, TryoutPackage $tryoutPackage): bool

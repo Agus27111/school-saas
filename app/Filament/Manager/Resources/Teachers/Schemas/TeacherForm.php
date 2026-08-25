@@ -44,10 +44,16 @@ class TeacherForm
                             ->label('NIP')
                             ->required()
                             ->unique('teachers', 'nip', ignoreRecord: true),
+                        Select::make('background_subject_id')
+                            ->label('Background Pendidikan')
+                            ->relationship('backgroundSubject', 'name', modifyQueryUsing: fn ($query) => $query->where('school_id', auth()->user()->school_id))
+                            ->preload()
+                            ->searchable()
+                            ->helperText('Latar belakang pendidikan guru (bisa berbeda dengan mapel yang diajar)'),
                         Select::make('subjects')
                             ->label('Mata Pelajaran / Spesialisasi')
                             ->multiple()
-                            ->relationship('subjects', 'name', modifyQueryUsing: fn ($query) => $query->where('school_id', auth()->user()->school_id))
+                            ->options(fn () => \App\Models\Subject::where('school_id', auth()->user()->school_id)->pluck('name', 'id'))
                             ->preload()
                             ->searchable()
                             ->createOptionForm([

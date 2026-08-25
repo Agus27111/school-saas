@@ -688,14 +688,20 @@ window.addEventListener('exam-finished', () => {
                 ← Prev
             </button>
 
-            {{-- Mini question count indicator --}}
-            <div class="flex-1 text-center">
-                <span class="text-xs font-semibold text-gray-500">
-                    {{ $this->answeredQuestionsCount }} / {{ count($questions) }} dijawab
-                </span>
-                <div class="q-progress-bar mt-1 mx-auto" style="width: 100%">
-                    <div class="q-progress-fill" style="width:{{ $this->progressPercentage }}%"></div>
-                </div>
+            {{-- Scrollable Question Numbers --}}
+            <div class="flex-1 overflow-x-auto py-1 px-1 flex gap-1.5 items-center scroll-smooth" style="scrollbar-width: none; -ms-overflow-style: none;">
+                <style>
+                    .mobile-nav-strip .overflow-x-auto::-webkit-scrollbar { display: none; }
+                </style>
+                @foreach ($questions as $i => $q)
+                <button wire:click="goToQuestion({{ $i }})"
+                    class="qnav-btn flex-shrink-0 flex items-center justify-center
+                        {{ $currentQuestionIndex === $i ? 'current' : '' }}
+                        {{ isset($userAnswers[$q->id]) && $currentQuestionIndex !== $i ? 'answered' : '' }}"
+                    style="width: 2.25rem; height: 2.25rem; padding: 0;">
+                    {{ $i + 1 }}
+                </button>
+                @endforeach
             </div>
 
             @if ($currentQuestionIndex === count($questions) - 1)

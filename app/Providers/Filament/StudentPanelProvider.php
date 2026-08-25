@@ -23,6 +23,8 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Hammadzafar05\MobileBottomNav\MobileBottomNav;
+
 
 class StudentPanelProvider extends PanelProvider
 {
@@ -45,6 +47,7 @@ class StudentPanelProvider extends PanelProvider
             ])
             ->plugins([
                 \BezhanSalleh\FilamentShield\FilamentShieldPlugin::make(),
+                MobileBottomNav::make(),
             ])
             ->discoverWidgets(in: app_path('Filament/Student/Widgets'), for: 'App\Filament\Student\Widgets')
             ->widgets([
@@ -66,10 +69,11 @@ class StudentPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            ->discoverResources(in: base_path('modules/TryoutOnline/Filament/Resources'), for: 'Modules\TryoutOnline\Filament\Resources')
-            ->discoverPages(in: base_path('modules/TryoutOnline/Filament/Pages'), for: 'Modules\TryoutOnline\Filament\Pages')
-             ->discoverResources(in: base_path('modules/Tutorial/Filament/Resources'), for: 'Modules\Tutorial\Filament\Resources')
-            ->discoverPages(in: base_path('modules/Tutorial/Filament/Pages'), for: 'Modules\Tutorial\Filament\Pages')
+            ->discoverResources(in: base_path('Modules/TryoutOnline/Filament/Resources'), for: 'Modules\TryoutOnline\Filament\Resources')
+            ->discoverPages(in: base_path('Modules/TryoutOnline/Filament/Pages'), for: 'Modules\TryoutOnline\Filament\Pages')
+            ->discoverResources(in: base_path('Modules/Tutorial/Filament/Resources'), for: 'Modules\Tutorial\Filament\Resources')
+            ->discoverPages(in: base_path('Modules/Tutorial/Filament/Pages'), for: 'Modules\Tutorial\Filament\Pages')
+            ->discoverPages(in: base_path('Modules/Homework/Filament/Pages'), for: 'Modules\Homework\Filament\Pages')
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => Blade::render("
@@ -94,6 +98,33 @@ class StudentPanelProvider extends PanelProvider
                             pill.className = 'role-pill-wrap';
                             pill.innerHTML = '<span class=\'role-pill\'>👨‍🎓 Portal Siswa</span>';
                             main.insertBefore(pill, backBtn.nextSibling);
+
+                            // Demo login button
+                            var demoBtn = document.createElement('button');
+                            demoBtn.type = 'button';
+                            demoBtn.className = 'demo-login-btn';
+                            demoBtn.style.cssText = 'width: 100%; margin-top: 1rem; padding: 0.6rem 1rem; background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; color: #fbbf24; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s;';
+                            demoBtn.innerHTML = '🚀 Masuk Demo Siswa';
+                            demoBtn.onmouseover = function() { this.style.background = 'rgba(245,158,11,0.25)'; this.style.borderColor = 'rgba(245,158,11,0.5)'; };
+                            demoBtn.onmouseout = function() { this.style.background = 'rgba(245,158,11,0.15)'; this.style.borderColor = 'rgba(245,158,11,0.3)'; };
+                            demoBtn.onclick = function() {
+                                var nisInput = document.querySelector('input[name=\"nis\"]') || document.querySelector('input[placeholder*=\"NIS\"]') || document.querySelector('input[type=\"text\"]');
+                                var passInput = document.querySelector('input[type=\"password\"]');
+                                var submitBtn = document.querySelector('button[type=\"submit\"]');
+
+                                if (nisInput && passInput) {
+                                    var nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+                                    nativeInputValueSetter.call(nisInput, 'NIS10001');
+                                    nisInput.dispatchEvent(new Event('input', { bubbles: true }));
+                                    nativeInputValueSetter.call(passInput, 'password');
+                                    passInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+                                    setTimeout(function() {
+                                        if (submitBtn) submitBtn.click();
+                                    }, 200);
+                                }
+                            };
+                            main.appendChild(demoBtn);
                         }
                     });
                     </script>

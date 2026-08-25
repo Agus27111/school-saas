@@ -8,4 +8,5 @@ return [
     App\Providers\Filament\TeacherPanelProvider::class,
     Modules\TryoutOnline\TryoutOnlineServiceProvider::class,
     Modules\Tutorial\TutorialServiceProvider::class,
+    Modules\Homework\Providers\HomeworkServiceProvider::class,
 ];

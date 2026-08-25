@@ -28,5 +28,8 @@ class AppServiceProvider extends ServiceProvider
             \Filament\Auth\Http\Responses\Contracts\LogoutResponse::class,
             \App\Http\Responses\LogoutResponse::class
         );
+
+        // Register policies
+        \Illuminate\Support\Facades\Gate::policy(\App\Models\Teacher::class, \App\Policies\TeacherPolicy::class);
     }
 }
